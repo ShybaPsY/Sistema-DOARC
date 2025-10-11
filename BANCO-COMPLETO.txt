@@ -1,10 +1,11 @@
--- Criação das tabelas
+-- TABELA 1: Categoria
 CREATE TABLE Categoria (
     CAT_ID SERIAL PRIMARY KEY,
     CAT_NOME_PROD VARCHAR(150),
     CAT_ESPECIFICACAO VARCHAR(130)
 );
 
+-- TABELA 2: Produto
 CREATE TABLE Produto (
     PROD_ID SERIAL PRIMARY KEY,
     PROD_NOME VARCHAR(100),
@@ -15,6 +16,7 @@ CREATE TABLE Produto (
     FOREIGN KEY (CAT_ID) REFERENCES Categoria(CAT_ID)
 );
 
+-- TABELA 3: Donatario
 CREATE TABLE Donatario (
     DON_ID SERIAL PRIMARY KEY,
     DON_NOME VARCHAR(100),
@@ -29,19 +31,33 @@ CREATE TABLE Donatario (
     DON_SEXO VARCHAR(20)
 );
 
-CREATE TABLE Login (
+-- INSERÇÃO DA TABELA VOLUNTARIO (Com dados cadastrais)
+CREATE TABLE Voluntario (
     VOL_ID SERIAL PRIMARY KEY,
+    VOL_NOME VARCHAR(100),
+    VOL_TELEFONE VARCHAR(12),
+    VOL_EMAIL VARCHAR(100),
+    VOL_CIDADE VARCHAR(80),
+    VOL_BARRO VARCHAR(80) -- VOL BARRO no PDF
+    -- Outros campos cadastrais do voluntário podem ser adicionados aqui (ex: CPF, Data de Nascimento, etc.)
+);
+
+-- TABELA 4: Login (Apenas dados de autenticação)
+CREATE TABLE Login (
+    VOL_ID INTEGER PRIMARY KEY, -- Agora é a chave primária e referência ao Voluntário
     login VARCHAR(50),
     senha VARCHAR(200),
     nive_acesso VARCHAR(20),
-    status VARCHAR(10)
+    status VARCHAR(10),
+    FOREIGN KEY (VOL_ID) REFERENCES Voluntario(VOL_ID)
 );
 
+-- TABELA 5: Doadores
 CREATE TABLE Doadores (
     DOA_ID SERIAL PRIMARY KEY,
     DOA_NOME VARCHAR(200),
     DOA_TELEFONE VARCHAR(12),
-    DOA_EMAIL VARCHAR(100),  -- Alterado de VARCHAR(15) para VARCHAR(100)
+    DOA_EMAIL VARCHAR(100),
     DOA_CEP CHAR(8),
     DOA_UF CHAR(2),
     DOA_CIDADE VARCHAR(150),
@@ -50,14 +66,16 @@ CREATE TABLE Doadores (
     DOA_CPF CHAR(12),
     DOA_DATANASC VARCHAR(10),
     DOA_SEXO VARCHAR(10),
-    DOA_SITE VARCHAR(255)  -- Alterado de VARCHAR(15) para VARCHAR(255)
+    DOA_SITE VARCHAR(255)
 );
 
--- Alteração de colunas para valores maiores
-ALTER TABLE Doadores 
+-- Alteração de colunas para valores maiores (mantido do original)
+ALTER TABLE Doadores
     ALTER COLUMN DOA_EMAIL TYPE VARCHAR(100),
     ALTER COLUMN DOA_SITE TYPE VARCHAR(255);
 
+-- TABELA 6: Doados
+-- FK VOL_ID AGORA REFERENCIA Voluntario
 CREATE TABLE Doados (
     DOA_ID SERIAL PRIMARY KEY,
     DOA_DATA_AQUISICAO VARCHAR(12),
@@ -66,10 +84,12 @@ CREATE TABLE Doados (
     DON_ID INTEGER,
     OBS_DOADO VARCHAR(500),
     VALOR_DOACAO NUMERIC,
-    FOREIGN KEY (VOL_ID) REFERENCES Login(VOL_ID),
+    FOREIGN KEY (VOL_ID) REFERENCES Voluntario(VOL_ID), -- ALTERADO AQUI
     FOREIGN KEY (DON_ID) REFERENCES Donatario(DON_ID)
 );
 
+-- TABELA 7: Campanha
+-- FK VOL_ID AGORA REFERENCIA Voluntario
 CREATE TABLE Campanha (
     CAM_ID SERIAL PRIMARY KEY,
     CAM_DATA_INI VARCHAR(10),
@@ -78,9 +98,11 @@ CREATE TABLE Campanha (
     CAM_META_ARRECADACAO NUMERIC,
     CAM_VALOR_ARRECADADO NUMERIC,
     VOL_ID INTEGER,
-    FOREIGN KEY (VOL_ID) REFERENCES Login(VOL_ID)
+    FOREIGN KEY (VOL_ID) REFERENCES Voluntario(VOL_ID) -- ALTERADO AQUI
 );
 
+-- TABELA 8: Agendar_Doados
+-- FK VOL_ID AGORA REFERENCIA Voluntario
 CREATE TABLE Agendar_Doados (
     AG_ID SERIAL PRIMARY KEY,
     AG_DATA VARCHAR(12),
@@ -89,9 +111,11 @@ CREATE TABLE Agendar_Doados (
     DOA_ID INTEGER,
     VOL_ID INTEGER,
     FOREIGN KEY (DOA_ID) REFERENCES Doados(DOA_ID),
-    FOREIGN KEY (VOL_ID) REFERENCES Login(VOL_ID)
+    FOREIGN KEY (VOL_ID) REFERENCES Voluntario(VOL_ID) -- ALTERADO AQUI
 );
 
+-- TABELA 9: Campanha_Responsavel
+-- FK VOL_ID AGORA REFERENCIA Voluntario
 CREATE TABLE Campanha_Responsavel (
     CAMP_ID INTEGER,
     VOL_ID INTEGER,
@@ -100,9 +124,11 @@ CREATE TABLE Campanha_Responsavel (
     OBS_TEXTO VARCHAR(500),
     PRIMARY KEY (CAMP_ID, VOL_ID),
     FOREIGN KEY (CAMP_ID) REFERENCES Campanha(CAM_ID),
-    FOREIGN KEY (VOL_ID) REFERENCES Login(VOL_ID)
+    FOREIGN KEY (VOL_ID) REFERENCES Voluntario(VOL_ID) -- ALTERADO AQUI
 );
 
+-- TABELA 10: Agendar_Retirada
+-- FK VOL_ID AGORA REFERENCIA Voluntario
 CREATE TABLE Agendar_Retirada (
     AGENDA_ID SERIAL PRIMARY KEY,
     DATA_RETIRO VARCHAR(12),
@@ -110,20 +136,22 @@ CREATE TABLE Agendar_Retirada (
     OBS_RETIRO VARCHAR(500),
     VOL_ID INTEGER,
     DOA_ID INTEGER,
-    FOREIGN KEY (VOL_ID) REFERENCES Login(VOL_ID),
+    FOREIGN KEY (VOL_ID) REFERENCES Voluntario(VOL_ID), -- ALTERADO AQUI
     FOREIGN KEY (DOA_ID) REFERENCES Doados(DOA_ID)
 );
 
--- Criação da tabela Notificacao (antes da referência)
+-- TABELA 11: Notificacao
+-- FK VOL_ID AGORA REFERENCIA Voluntario
 CREATE TABLE Notificacao (
     NOT_ID SERIAL PRIMARY KEY,
     NOT_TEXTO VARCHAR(500),
     NOT_DATA VARCHAR(12),
     NOT_HORA VARCHAR(10),
     VOL_ID INTEGER,
-    FOREIGN KEY (VOL_ID) REFERENCES Login(VOL_ID)
+    FOREIGN KEY (VOL_ID) REFERENCES Voluntario(VOL_ID) -- ALTERADO AQUI
 );
 
+-- TABELA 12: Notificacao_Donatario
 CREATE TABLE Notificacao_Donatario (
     DON_ID INTEGER,
     NOT_ID INTEGER,
@@ -132,6 +160,7 @@ CREATE TABLE Notificacao_Donatario (
     FOREIGN KEY (NOT_ID) REFERENCES Notificacao(NOT_ID)
 );
 
+-- TABELA 13: DoadosProduto
 CREATE TABLE DoadosProduto (
     DOA_ID INTEGER,
     PROD_ID INTEGER,
@@ -141,6 +170,8 @@ CREATE TABLE DoadosProduto (
     FOREIGN KEY (PROD_ID) REFERENCES Produto(PROD_ID)
 );
 
+-- TABELA 14: Higienizacao_Roupas
+-- FK VOL_ID AGORA REFERENCIA Voluntario
 CREATE TABLE Higienizacao_Roupas (
     HIG_ID SERIAL PRIMARY KEY,
     HIG_DATA_AGENDADA VARCHAR(15),
@@ -149,9 +180,11 @@ CREATE TABLE Higienizacao_Roupas (
     HIG_LOCAL VARCHAR(100),
     HIG_HORA VARCHAR(10),
     HIG_VALORPAGO NUMERIC,
-    FOREIGN KEY (VOL_ID) REFERENCES Login(VOL_ID)
+    FOREIGN KEY (VOL_ID) REFERENCES Voluntario(VOL_ID) -- ALTERADO AQUI
 );
 
+-- TABELA 15: Doacao
+-- FK VOL_ID AGORA REFERENCIA Voluntario
 CREATE TABLE Doacao (
     DOACAO_ID SERIAL PRIMARY KEY,
     VOL_ID INTEGER,
@@ -159,10 +192,12 @@ CREATE TABLE Doacao (
     OBS_DOACAO VARCHAR(500),
     VALOR_DOADO NUMERIC,
     DOA_ID INTEGER,
-    FOREIGN KEY (VOL_ID) REFERENCES Login(VOL_ID),
+    FOREIGN KEY (VOL_ID) REFERENCES Voluntario(VOL_ID), -- ALTERADO AQUI
     FOREIGN KEY (DOA_ID) REFERENCES Doadores(DOA_ID)
 );
 
+-- TABELA 16: Verificar_Necessidade
+-- FK VOL_ID AGORA REFERENCIA Voluntario
 CREATE TABLE Verificar_Necessidade (
     VER_ID SERIAL PRIMARY KEY,
     VER_DATA VARCHAR(12),
@@ -170,10 +205,12 @@ CREATE TABLE Verificar_Necessidade (
     VER_RESULTADO VARCHAR(100),
     VOL_ID INTEGER,
     DOA_ID INTEGER,
-    FOREIGN KEY (VOL_ID) REFERENCES Login(VOL_ID),
+    FOREIGN KEY (VOL_ID) REFERENCES Voluntario(VOL_ID), -- ALTERADO AQUI
     FOREIGN KEY (DOA_ID) REFERENCES Doadores(DOA_ID)
 );
 
+-- TABELA 17: Acerto_Estoque
+-- FK VOL_ID AGORA REFERENCIA Voluntario
 CREATE TABLE Acerto_Estoque (
     AC_ID SERIAL PRIMARY KEY,
     AC_DATA VARCHAR(12),
@@ -183,10 +220,12 @@ CREATE TABLE Acerto_Estoque (
     AC_QUANTIDADE NUMERIC,
     VOL_ID INTEGER,
     PROD_ID INTEGER,
-    FOREIGN KEY (VOL_ID) REFERENCES Login(VOL_ID),
+    FOREIGN KEY (VOL_ID) REFERENCES Voluntario(VOL_ID), -- ALTERADO AQUI
     FOREIGN KEY (PROD_ID) REFERENCES Produto(PROD_ID)
 );
 
+-- TABELA 18: Compra
+-- FK VOL_ID AGORA REFERENCIA Voluntario
 CREATE TABLE Compra (
     COMP_ID SERIAL PRIMARY KEY,
     COMP_DATA_COMPRA VARCHAR(12),
@@ -194,9 +233,10 @@ CREATE TABLE Compra (
     VOL_ID INTEGER,
     COM_VALOR_TOTAL NUMERIC,
     COM_FORNECEDOR VARCHAR(50),
-    FOREIGN KEY (VOL_ID) REFERENCES Login(VOL_ID)
+    FOREIGN KEY (VOL_ID) REFERENCES Voluntario(VOL_ID) -- ALTERADO AQUI
 );
 
+-- TABELA 19: DoacaoProduto
 CREATE TABLE DoacaoProduto (
     DOACAO_ID SERIAL,
     PROD_ID INTEGER,
@@ -206,6 +246,7 @@ CREATE TABLE DoacaoProduto (
     FOREIGN KEY (PROD_ID) REFERENCES Produto(PROD_ID)
 );
 
+-- TABELA 20: Compra_Produto
 CREATE TABLE Compra_Produto (
     COMP_ID INTEGER,
     PROD_ID INTEGER,
@@ -216,6 +257,7 @@ CREATE TABLE Compra_Produto (
     FOREIGN KEY (PROD_ID) REFERENCES Produto(PROD_ID)
 );
 
+-- TABELA 21: Parametrizacao
 CREATE TABLE Parametrizacao (
     P_CNPJ VARCHAR(15),
     P_RAZAOSOCIAL VARCHAR(20),
@@ -225,137 +267,20 @@ CREATE TABLE Parametrizacao (
     P_CIDADE VARCHAR(150),
     P_UF CHAR(2),
     P_CEP CHAR(9),
-    P_EMAIL VARCHAR(100),  -- Alterado de VARCHAR(15) para VARCHAR(100)
-    P_SITE VARCHAR(255),   -- Alterado de VARCHAR(15) para VARCHAR(255)
+    P_EMAIL VARCHAR(100),
+    P_SITE VARCHAR(255),
     P_TELEFONE VARCHAR(12),
     P_CONTATO VARCHAR(15),
     P_LOGOTIPO_GRANDE VARCHAR(255),
     P_LOGOTIPO_PEQUENO VARCHAR(255)
 );
 
+-- Adiciona a coluna Donatario_DON_ID na tabela Agendar_Doados
+ALTER TABLE Agendar_Doados
+ADD COLUMN Donatario_DON_ID INTEGER;
 
--- CATEGORIA
-INSERT INTO Categoria (CAT_NOME_PROD, CAT_ESPECIFICACAO) VALUES 
-('Alimentos', 'Produtos não perecíveis'),
-('Roupas', 'Usadas e lavadas'),
-('Higiene', 'Itens de uso pessoal');
-
--- PRODUTO
-INSERT INTO Produto (PROD_NOME, PROD_DESCRICAO, PROD_INFORMACOES_ADICIONAIS, PROD_QUANT, CAT_ID) VALUES 
-('Arroz', 'Pacote 5kg', 'Marca Tio João', 20, 1),
-('Camiseta', 'Camiseta masculina M', 'Em bom estado', 15, 2),
-('Sabonete', 'Sabonete neutro', 'Caixa com 3 unidades', 30, 3);
-
--- DONATARIO
-INSERT INTO Donatario (DON_NOME, DON_DATA_NASC, DON_RUA, DON_BAIRRO, DON_CIDADE, DON_TELEFONE, DON_CEP, DON_UF, DON_EMAIL, DON_SEXO) VALUES 
-('Maria da Silva', '1985-06-15', 'Rua das Flores', 'Centro', 'São Paulo', '11999999999', '01001000', 'SP', 'maria@gmail.com', 'Feminino'),
-('João Santos', '1990-02-10', 'Av. Brasil', 'Jardins', 'Rio de Janeiro', '21988888888', '20040000', 'RJ', 'joao.santos@gmail.com', 'Masculino'),
-('Ana Souza', '2000-12-01', 'Rua A', 'Bairro B', 'Belo Horizonte', '31977777777', '30140071', 'MG', 'ana@hotmail.com', 'Feminino');
-
--- LOGIN (Voluntários)
-INSERT INTO Login (login, senha, nive_acesso, status) VALUES 
-('vol1', 'senha123', 'admin', 'ativo'),
-('vol2', 'senha456', 'comum', 'ativo'),
-('vol3', 'senha789', 'comum', 'inativo');
-
--- DOADORES
-INSERT INTO Doadores (DOA_NOME, DOA_TELEFONE, DOA_EMAIL, DOA_CEP, DOA_UF, DOA_CIDADE, DOA_BAIRRO, DOA_RUA, DOA_CPF, DOA_DATANASC, DOA_SEXO, DOA_SITE) VALUES 
-('Carlos Oliveira', '11912345678', 'carlos@gmail.com', '02020000', 'SP', 'São Paulo', 'Centro', 'Rua X', '12345678901', '1980-01-01', 'Masculino', 'https://carlos.com'),
-('Fernanda Lima', '21912345678', 'fernanda@gmail.com', '22010000', 'RJ', 'Rio de Janeiro', 'Copacabana', 'Rua Y', '23456789012', '1992-05-10', 'Feminino', ''),
-('Lucas Mendes', '31912345678', 'lucas@gmail.com', '30130000', 'MG', 'Belo Horizonte', 'Savassi', 'Rua Z', '34567890123', '1988-09-20', 'Masculino', '');
-
--- DOADOS
-INSERT INTO Doados (DOA_DATA_AQUISICAO, DOA_TIPO_DOACAO, VOL_ID, DON_ID, OBS_DOADO, VALOR_DOACAO) VALUES 
-('2025-10-01', 'Produto', 1, 1, 'Doação de alimentos', 100.00),
-('2025-10-03', 'Roupas', 2, 2, 'Doação de roupas masculinas', 50.00),
-('2025-10-05', 'Higiene', 1, 3, 'Doação de kits de higiene', 30.00);
-
--- CAMPANHA
-INSERT INTO Campanha (CAM_DATA_INI, CAM_DATA_FIM, CAM_DESC, CAM_META_ARRECADACAO, CAM_VALOR_ARRECADADO, VOL_ID) VALUES 
-('2025-09-01', '2025-09-30', 'Campanha do Agasalho', 1000.00, 750.00, 1),
-('2025-08-01', '2025-08-31', 'Doação de alimentos', 2000.00, 1800.00, 2),
-('2025-07-01', '2025-07-31', 'Kits de Higiene', 1500.00, 1200.00, 3);
-
--- AGENDAR_DOADOS
-INSERT INTO Agendar_Doados (AG_DATA, AG_HORA, AG_OBS, DOA_ID, VOL_ID) VALUES 
-('2025-10-11', '10:00', 'Entrega na sede', 1, 1),
-('2025-10-12', '11:00', 'Entrega em domicílio', 2, 2),
-('2025-10-13', '09:30', 'Retirada na zona norte', 3, 3);
-
--- CAMPANHA_RESPONSAVEL
-INSERT INTO Campanha_Responsavel (CAMP_ID, VOL_ID, DATA_INICIO, DATA_FIM, OBS_TEXTO) VALUES 
-(1, 1, '2025-09-01', '2025-09-30', 'Responsável pela campanha do agasalho'),
-(2, 2, '2025-08-01', '2025-08-31', 'Coordenação geral'),
-(3, 3, '2025-07-01', '2025-07-31', 'Apoio logístico');
-
--- AGENDAR_RETIRADA
-INSERT INTO Agendar_Retirada (DATA_RETIRO, HORA_RETIRO, OBS_RETIRO, VOL_ID, DOA_ID) VALUES 
-('2025-10-14', '14:00', 'Retirada com carro da ONG', 1, 1),
-('2025-10-15', '15:30', 'Retirada em condomínio', 2, 2),
-('2025-10-16', '09:00', 'Retirada urgente', 3, 3);
-
--- NOTIFICACAO
-INSERT INTO Notificacao (NOT_TEXTO, NOT_DATA, NOT_HORA, VOL_ID) VALUES 
-('Entrega agendada para amanhã', '2025-10-09', '08:00', 1),
-('Nova campanha iniciada', '2025-10-01', '09:00', 2),
-('Higienização marcada', '2025-10-05', '10:00', 3);
-
--- NOTIFICACAO_DONATARIO
-INSERT INTO Notificacao_Donatario (DON_ID, NOT_ID) VALUES 
-(1, 1),
-(2, 2),
-(3, 3);
-
--- DOADOS_PRODUTO
-INSERT INTO DoadosProduto (DOA_ID, PROD_ID, DP_QTDE) VALUES 
-(1, 1, 5),
-(2, 2, 3),
-(3, 3, 10);
-
--- HIGIENIZACAO_ROUPAS
-INSERT INTO Higienizacao_Roupas (HIG_DATA_AGENDADA, HIG_DESCRICAO_ROUPA, VOL_ID, HIG_LOCAL, HIG_HORA, HIG_VALORPAGO) VALUES 
-('2025-10-10', 'Casacos diversos', 1, 'Sede Central', '10:00', 50.00),
-('2025-10-11', 'Calças e camisetas', 2, 'Posto Norte', '11:00', 40.00),
-('2025-10-12', 'Roupas infantis', 3, 'Unidade Sul', '09:00', 30.00);
-
--- DOACAO
-INSERT INTO Doacao (VOL_ID, DATA_DOACAO, OBS_DOACAO, VALOR_DOADO, DOA_ID) VALUES 
-(1, '2025-10-08', 'Doação de roupas', 100.00, 1),
-(2, '2025-10-09', 'Doação de alimentos', 150.00, 2),
-(3, '2025-10-10', 'Doação geral', 200.00, 3);
-
--- VERIFICAR_NECESSIDADE
-INSERT INTO Verificar_Necessidade (VER_DATA, VER_OBS, VER_RESULTADO, VOL_ID, DOA_ID) VALUES 
-('2025-10-07', 'Visita ao local', 'Alta necessidade', 1, 1),
-('2025-10-08', 'Ligação telefônica', 'Necessidade média', 2, 2),
-('2025-10-09', 'Formulário preenchido', 'Baixa prioridade', 3, 3);
-
--- ACERTO_ESTOQUE
-INSERT INTO Acerto_Estoque (AC_DATA, AC_MOTIVO, AC_OBS, AC_TIPO, AC_QUANTIDADE, VOL_ID, PROD_ID) VALUES 
-('2025-10-06', 'Erro de entrada', 'Corrigido manualmente', 'Saída', 2, 1, 1),
-('2025-10-07', 'Doação não registrada', 'Inserido após verificação', 'Entrada', 5, 2, 2),
-('2025-10-08', 'Extravio', 'Perda identificada', 'Saída', 1, 3, 3);
-
--- COMPRA
-INSERT INTO Compra (COMP_DATA_COMPRA, COMP_DESC, VOL_ID, COM_VALOR_TOTAL, COM_FORNECEDOR) VALUES 
-('2025-10-01', 'Compra de arroz', 1, 200.00, 'Fornecedor A'),
-('2025-10-02', 'Compra de sabonetes', 2, 150.00, 'Fornecedor B'),
-('2025-10-03', 'Compra de roupas novas', 3, 300.00, 'Fornecedor C');
-
--- DOACAO_PRODUTO
-INSERT INTO DoacaoProduto (DOACAO_ID, PROD_ID, QUANTIDADE_DOADA) VALUES 
-(1, 2, 5),
-(2, 1, 10),
-(3, 3, 8);
-
--- COMPRA_PRODUTO
-INSERT INTO Compra_Produto (COMP_ID, PROD_ID, QTDE, VALOR_UNITARIO) VALUES 
-(1, 1, 10, 20.00),
-(2, 3, 15, 10.00),
-(3, 2, 20, 15.00);
-
--- PARAMETRIZACAO
-INSERT INTO Parametrizacao (P_CNPJ, P_RAZAOSOCIAL, P_NOMEFANTASIA, P_RUA, P_BAIRRO, P_CIDADE, P_UF, P_CEP, P_EMAIL, P_SITE, P_TELEFONE, P_CONTATO, P_LOGOTIPO_GRANDE, P_LOGOTIPO_PEQUENO) VALUES 
-('12345678000199', 'Instituto ABC', 'ABC Solidário', 'Rua Central', 'Centro', 'São Paulo', 'SP', '01000000', 'contato@abc.org', 'www.abc.org', '11999999999', 'Joana', 'logo_grande.png', 'logo_pequeno.png'),
-('98765432000188', 'Associação XYZ', 'XYZ Ajuda', 'Av. Norte', 'Bairro Norte', 'Recife', 'PE', '50000000', 'contato@xyz.org', 'www.xyz.org', '81988888888', 'Carlos', 'logo2_grande.png', 'logo2_pequeno.png'),
-('11122233000177', 'Fundo Esperança', 'Esperança Viva', 'Rua da Paz', 'Jardins', 'Curitiba', 'PR', '80000000', 'contato@esperanca.org', 'www.esperanca.org', '41977777777', 'Marcia', 'logo3_grande.png', 'logo3_pequeno.png');
+-- Adiciona a Chave Estrangeira (Foreign Key) ligando Agendar_Doados à tabela Donatario
+ALTER TABLE Agendar_Doados
+ADD CONSTRAINT fk_agendar_doados_donatario
+FOREIGN KEY (Donatario_DON_ID)
+REFERENCES Donatario(DON_ID);
