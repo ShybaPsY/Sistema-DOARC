@@ -284,3 +284,139 @@ ALTER TABLE Agendar_Doados
 ADD CONSTRAINT fk_agendar_doados_donatario
 FOREIGN KEY (Donatario_DON_ID)
 REFERENCES Donatario(DON_ID);
+
+-- ******************************************************
+-- * INSERÇÃO DE 3 ELEMENTOS EM CADA TABELA (DADOS MOCK) *
+-- ******************************************************
+
+-- 1. TABELA Categoria
+INSERT INTO Categoria (CAT_NOME_PROD, CAT_ESPECIFICACAO) VALUES
+('Roupas', 'Vestuário Geral'),
+('Alimentos', 'Não-perecíveis'),
+('Higiene', 'Produtos de Limpeza Pessoal');
+
+-- 2. TABELA Produto
+INSERT INTO Produto (PROD_NOME, PROD_DESCRICAO, PROD_INFORMACOES_ADICIONAIS, PROD_QUANT, CAT_ID) VALUES
+('Camisa Masculina', 'Algodão, Tamanho M', 'Usada, boa condição', 100, 1),
+('Arroz (5kg)', 'Arroz Branco, tipo 1', 'Validade 2026', 50, 2),
+('Sabonete Barra', 'Neutro, 90g', 'Uso diário', 250, 3);
+
+-- 3. TABELA Donatario
+INSERT INTO Donatario (DON_NOME, DON_DATA_NASC, DON_RUA, DON_BAIRRO, DON_CIDADE, DON_TELEFONE, DON_CEP, DON_UF, DON_EMAIL, DON_SEXO) VALUES
+('Maria da Silva', '15/03/1980', 'Rua A', 'Centro', 'Cidade Alpha', '11988887777', '12345678', 'SP', 'maria@email.com', 'Feminino'),
+('João dos Santos', '22/07/1995', 'Avenida B', 'Vila Nova', 'Cidade Beta', '21977776666', '87654321', 'RJ', 'joao@email.com', 'Masculino'),
+('Família Oliveira', '01/01/2000', 'Travessa C', 'Jardim', 'Cidade Alpha', '11966665555', '12121212', 'SP', 'oliveira@email.com', 'Não Informado');
+
+-- 4. TABELA Voluntario
+INSERT INTO Voluntario (VOL_NOME, VOL_TELEFONE, VOL_EMAIL, VOL_CIDADE, VOL_BARRO) VALUES
+('Ana Clara Lima', '11912345678', 'ana.clara@ong.org', 'Sao Paulo', 'Pinheiros'),
+('Bruno Mendes', '11987654321', 'bruno.mendes@ong.org', 'Sao Paulo', 'Morumbi'),
+('Carlos Rocha', '19955554444', 'carlos.rocha@ong.org', 'Campinas', 'Centro');
+
+-- 5. TABELA Login (Referencia VOL_ID da tabela Voluntario)
+INSERT INTO Login (VOL_ID, login, senha, nive_acesso, status) VALUES
+(1, 'anaclara.adm', 'senha123hashed', 'Administrador', 'Ativo'),
+(2, 'bruno.log', 'senha456hashed', 'Logistica', 'Ativo'),
+(3, 'carlos.op', 'senha789hashed', 'Operacional', 'Inativo');
+
+-- 6. TABELA Doadores
+INSERT INTO Doadores (DOA_NOME, DOA_TELEFONE, DOA_EMAIL, DOA_CEP, DOA_UF, DOA_CIDADE, DOA_BAIRRO, DOA_RUA, DOA_CPF, DOA_DATANASC, DOA_SEXO, DOA_SITE) VALUES
+('Empresa Solidária LTDA', '1130303030', 'contato@empresa.com', '01000000', 'SP', 'Sao Paulo', 'Centro', 'Rua Principal', '000000000000', '01/01/2010', 'Jurídico', 'www.site.com.br'),
+('Pedro Souza', '31999998888', 'pedro@email.com', '30000000', 'MG', 'Belo Horizonte', 'Savassi', 'Rua Secundária', '123456789012', '10/05/1975', 'Masculino', NULL),
+('ONG Ajuda', '4132323232', 'doacao@ongajuda.org', '80000000', 'PR', 'Curitiba', 'Rebouças', 'Rua Terceira', '000000000000', '01/01/2020', 'Jurídico', 'www.ongajuda.org');
+
+-- 7. TABELA Doados
+INSERT INTO Doados (DOA_DATA_AQUISICAO, DOA_TIPO_DOACAO, VOL_ID, DON_ID, OBS_DOADO, VALOR_DOACAO) VALUES
+('20/08/2025', 'Itens', 1, 1, 'Entrega de roupas e alimentos.', 0.00),
+('21/08/2025', 'Itens', 2, 2, 'Entrega de kit higiene.', 0.00),
+('22/08/2025', 'Itens', 3, 3, 'Entrega de cobertores.', 0.00);
+
+-- 8. TABELA Campanha
+INSERT INTO Campanha (CAM_DATA_INI, CAM_DATA_FIM, CAM_DESC, CAM_META_ARRECADACAO, CAM_VALOR_ARRECADADO, VOL_ID) VALUES
+('01/10/2025', '31/10/2025', 'Campanha do Agasalho 2025', 10000.00, 7500.50, 1),
+('01/11/2025', '30/11/2025', 'Arrecadação de Alimentos', 5000.00, 1200.00, 2),
+('01/12/2025', '31/12/2025', 'Natal Solidário', 20000.00, 0.00, 3);
+
+-- 9. TABELA Agendar_Doados (inclui a nova coluna Donatario_DON_ID)
+INSERT INTO Agendar_Doados (AG_DATA, AG_HORA, AG_OBS, DOA_ID, VOL_ID, Donatario_DON_ID) VALUES
+('25/08/2025', '14:00', 'Agendamento de visita mensal.', 1, 1, 1),
+('26/08/2025', '09:30', 'Entrega urgente de itens de higiene.', 2, 2, 2),
+('27/08/2025', '16:00', 'Agendamento de visita trimestral.', 3, 3, 3);
+
+-- 10. TABELA Campanha_Responsavel
+INSERT INTO Campanha_Responsavel (CAMP_ID, VOL_ID, DATA_INICIO, DATA_FIM, OBS_TEXTO) VALUES
+(1, 1, '01/10/2025', '31/10/2025', 'Voluntário principal da campanha.'),
+(1, 2, '15/10/2025', '31/10/2025', 'Apoio na logística.'),
+(2, 3, '01/11/2025', '30/11/2025', 'Responsável pela comunicação.');
+
+-- 11. TABELA Agendar_Retirada
+INSERT INTO Agendar_Retirada (DATA_RETIRO, HORA_RETIRO, OBS_RETIRO, VOL_ID, DOA_ID) VALUES
+('05/09/2025', '10:00', 'Retirada de doação agendada com Doador 1.', '1', 1),
+('06/09/2025', '15:30', 'Retirada de doação com Doador 2.', '2', 2),
+('07/09/2025', '11:00', 'Retirada de doação com Doador 3.', '3', 3);
+
+-- 12. TABELA Notificacao
+INSERT INTO Notificacao (NOT_TEXTO, NOT_DATA, NOT_HORA, VOL_ID) VALUES
+('Nova doação agendada por Doador 1.', '01/09/2025', '10:00', 1),
+('Estoque de Arroz baixo.', '02/09/2025', '14:30', 2),
+('Lembrete: Reunião da Campanha do Agasalho amanhã.', '03/09/2025', '09:00', 3);
+
+-- 13. TABELA Notificacao_Donatario
+INSERT INTO Notificacao_Donatario (DON_ID, NOT_ID) VALUES
+(1, 1),
+(2, 2),
+(3, 3);
+
+-- 14. TABELA DoadosProduto
+INSERT INTO DoadosProduto (DOA_ID, PROD_ID, DP_QTDE) VALUES
+(1, 1, 50), -- 50 Camisas doadas no Doados 1
+(1, 2, 25), -- 25 Arrozes doados no Doados 1
+(2, 3, 100); -- 100 Sabonetes doados no Doados 2
+
+-- 15. TABELA Higienizacao_Roupas
+INSERT INTO Higienizacao_Roupas (HIG_DATA_AGENDADA, HIG_DESCRICAO_ROUPA, VOL_ID, HIG_LOCAL, HIG_HORA, HIG_VALORPAGO) VALUES
+('10/09/2025', 'Lote 1: Roupas de cama e banho.', 1, 'Lavanderia A', '10:00', 150.00),
+('11/09/2025', 'Lote 2: Roupas infantis.', 2, 'Lavanderia B', '15:00', 200.00),
+('12/09/2025', 'Lote 3: Agasalhos pesados.', 3, 'Lavanderia A', '09:30', 250.00);
+
+-- 16. TABELA Doacao
+INSERT INTO Doacao (VOL_ID, DATA_DOACAO, OBS_DOACAO, VALOR_DOADO, DOA_ID) VALUES
+(1, '01/09/2025', 'Doação financeira para Campanha do Agasalho.', 500.00, 1),
+(2, '05/09/2025', 'Doação para compra de leite.', 100.00, 2),
+(3, '10/09/2025', 'Doação anônima.', 250.00, 3);
+
+-- 17. TABELA Verificar_Necessidade
+INSERT INTO Verificar_Necessidade (VER_DATA, VER_OBS, VER_RESULTADO, VOL_ID, DOA_ID) VALUES
+('15/09/2025', 'Verificação inicial da família 1.', 'Necessidade alta de alimentos.', 1, 1),
+('16/09/2025', 'Verificação da família 2 após doação.', 'Necessidade média de vestuário.', 2, 2),
+('17/09/2025', 'Verificação da família 3.', 'Necessidade alta de cobertores.', 3, 3);
+
+-- 18. TABELA Acerto_Estoque
+INSERT INTO Acerto_Estoque (AC_DATA, AC_MOTIVO, AC_OBS, AC_TIPO, AC_QUANTIDADE, VOL_ID, PROD_ID) VALUES
+('20/09/2025', 'Perda', 'Deterioração de item', 'Saída', 5.00, 1, 2), -- 5 Arrozes perdidos
+('21/09/2025', 'Ajuste', 'Contagem incorreta', 'Entrada', 10.00, 2, 1), -- 10 Camisas a mais
+('22/09/2025', 'Roubo', 'Item sumiu', 'Saída', 2.00, 3, 3); -- 2 Sabonetes sumiram
+
+-- 19. TABELA Compra
+INSERT INTO Compra (COMP_DATA_COMPRA, COMP_DESC, VOL_ID, COM_VALOR_TOTAL, COM_FORNECEDOR) VALUES
+('25/09/2025', 'Compra de cobertores novos.', 1, 1200.00, 'Fornecedor X'),
+('26/09/2025', 'Compra de cestas básicas.', 2, 850.00, 'Atacado Y'),
+('27/09/2025', 'Compra de material de escritório.', 3, 150.00, 'Papelaria Z');
+
+-- 20. TABELA DoacaoProduto
+INSERT INTO DoacaoProduto (DOACAO_ID, PROD_ID, QUANTIDADE_DOADA) VALUES
+(1, 1, 5), -- Assumindo que a doação financeira 1 comprou 5 produtos
+(2, 2, 10), -- Assumindo que a doação financeira 2 comprou 10 produtos
+(3, 3, 2); -- Assumindo que a doação financeira 3 comprou 2 produtos
+
+-- 21. TABELA Compra_Produto
+INSERT INTO Compra_Produto (COMP_ID, PROD_ID, QTDE, VALOR_UNITARIO) VALUES
+(1, 1, 20, 35.00), -- 20 Camisas compradas no Compra 1
+(2, 2, 50, 15.00), -- 50 Arrozes comprados no Compra 2
+(3, 3, 10, 5.00); -- 10 Sabonetes comprados no Compra 3
+
+-- 22. TABELA Parametrizacao
+INSERT INTO Parametrizacao (P_CNPJ, P_RAZAOSOCIAL, P_NOMEFANTASIA, P_RUA, P_BAIRRO, P_CIDADE, P_UF, P_CEP, P_EMAIL, P_SITE, P_TELEFONE, P_CONTATO, P_LOGOTIPO_GRANDE, P_LOGOTIPO_PEQUENO) VALUES
+('12345678901234', 'ONG Ajuda Total Ltda', 'ONG Ajuda', 'Rua da Ajuda', 'Bairro Bom', 'Cidade Foco', 'SP', '000000000', 'contato@ongajudatotal.org', 'www.ongajudatotal.org', '1140028922', 'Financeiro', '/logos/grande.png', '/logos/pequeno.png'),
+('98765432109876', 'Inst. Social S.A.', 'Instituto Social', 'Av. Solidariedade', 'Bairro Paz', 'Cidade Foco', 'RJ', '000000001', 'geral@institutosocial.org', 'www.institutosocial.org', '2133334444', 'Comercial', '/logos/grande2.png', '/logos/pequeno2.png'),
+('11223344556677', 'Assoc. Beneficente', 'Associação do Bem', 'Rua Principal', 'Centro', 'Cidade Foco', 'MG', '000000002', 'info@associacaodobem.org', 'www.associacaodobem.org', '3155556666', 'Marketing', '/logos/grande3.png', '/logos/pequeno3.png');
