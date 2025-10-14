@@ -1,4 +1,3 @@
-// alterarDonatario.js (corrigido e aprimorado)
 document.addEventListener('DOMContentLoaded', () => {
     const form = document.getElementById('donatarioForm');
     const submitErrorMsg = document.getElementById('submitErrorMessage');
@@ -99,17 +98,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
     async function carregarDadosDonatario(id) {
         try {
-            const response = await fetch(`http://localhost:8080/apis/donatario?id=${id}`);
+            const response = await fetch(`http://localhost:8080/apis/donatario/${id}`);
             const data = await response.json();
 
             if (!response.ok) throw new Error(data.mensagem || 'Erro ao carregar os dados do Donatário.');
 
             for (const key in CAMPOS_MAP) {
                 const campo = CAMPOS_MAP[key];
-                const valor = data[campo.id];
-                if (campo.element && valor) {
-                    campo.element.value = valor;
-                    if (campo.id === 'don_data_nasc') campo.element.value = valor.substring(0, 10);
+                if (campo.element && data[key]) {
+                    campo.element.value = data[key];
+                    if (campo.id === 'don_data_nasc') campo.element.value = data[key].substring(0, 10);
                     aplicarMascara(campo.id);
                     atualizarFeedback(campo.element, campo.validate(campo.element.value));
                 }
@@ -118,7 +116,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const container = document.querySelector('.form-container');
             if (container) container.innerHTML = `<h1>Erro: ${error.message}</h1>`;
             console.error('Erro ao carregar dados:', error);
-            if(form) form.style.display = 'none';
+            if (form) form.style.display = 'none';
         }
     }
 
@@ -158,7 +156,9 @@ document.addEventListener('DOMContentLoaded', () => {
     form.addEventListener('submit', async (e) => {
         e.preventDefault();
         let formIsValid = true;
-        const payload = {};
+
+        const formData = new URLSearchParams();
+        formData.append('don_id', donId);
 
         for (const key in CAMPOS_MAP) {
             const campo = CAMPOS_MAP[key];
@@ -166,8 +166,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             let valor = campo.element.value.trim();
 
-            // --- Ajuste de tamanho para banco ---
-            switch(campo.id) {
+            switch(campo.id){
                 case 'don_uf': valor = valor.substring(0,2).toUpperCase(); break;
                 case 'don_cep': valor = valor.replace(/\D/g,'').substring(0,8); break;
                 case 'don_telefone': valor = valor.replace(/\D/g,'').substring(0,11); break;
@@ -176,10 +175,10 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!campo.validate(valor) && campo.required) formIsValid = false;
             atualizarFeedback(campo.element, campo.validate(valor));
 
-            payload[key] = valor;
+            // Mapeando para os nomes que o backend espera
+            const paramName = campo.id;
+            formData.append(paramName, valor);
         }
-
-        payload['donId'] = parseInt(donId);
 
         if (!formIsValid) {
             exibirMensagem('erro', 'Preencha corretamente todos os campos obrigatórios.');
@@ -189,8 +188,8 @@ document.addEventListener('DOMContentLoaded', () => {
         try {
             const response = await fetch('http://localhost:8080/apis/donatario', {
                 method: 'PUT',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(payload)
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: formData.toString()
             });
 
             const result = await response.json().catch(() => ({}));
