@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Gerenciar Doadores - DOARC</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+    <style>
+        /* Estilos básicos para a tabela, se não tiver um CSS externo */
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background-color: #f2f2f2; }
+        .btn-acao { margin: 0 5px; text-decoration: none; padding: 5px 10px; border-radius: 3px; }
+        .btn-editar { background-color: #ffc107; color: black; }
+        .btn-excluir { background-color: #dc3545; color: white; }
+        .btn-novo { background-color: #28a745; color: white; padding: 10px; display: inline-block; margin-bottom: 15px; }
+    </style>
+</head>
+<body>
+
+<h1>Gerenciamento de Doadores</h1>
+
+<a th:href="@{/doadores/novo}" class="btn-novo">Cadastrar Novo Doador</a>
+
+<table border="1">
+    <thead>
+    <tr>
+        <th>ID</th>
+        <th>Nome</th>
+        <th>E-mail</th>
+        <th>Cidade / UF</th>
+        <th>Telefone</th>
+        <th>Ações</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="doador : ${doadores}">
+        <td th:text="${doador.id}">1</td>
+        <td th:text="${doador.nome}">Empresa Solidária LTDA</td>
+        <td th:text="${doador.email}">contato@empresa.com</td>
+        <td th:text="${doador.cidade} + ' / ' + ${doador.uf}">Sao Paulo / SP</td>
+        <td th:text="${doador.telefone}">1130303030</td>
+        <td>
+            <a th:href="@{/doadores/editar/{id}(id=${doador.id})}" class="btn-acao btn-editar">Editar</a>
+
+            <a th:href="@{/doadores/excluir/{id}(id=${doador.id})}"
+               onclick="return confirm('Tem certeza que deseja excluir este doador?');"
+               class="btn-acao btn-excluir">Excluir</a>
+        </td>
+    </tr>
+    </tbody>
+</table>
+
+</body>
+</html>
